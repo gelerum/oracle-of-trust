@@ -47,19 +47,7 @@ Keep the database, chain, runtime files and keys together. Replacing only the pr
 
 ## From evidence to payment
 
-```mermaid
-flowchart TD
-    UI[Operator panel] -->|HTTP| API[FastAPI gateway]
-    Demo[Financing script] -->|Request evaluation| API
-    API -->|Fetch signed facts| Mock[Mock provider service]
-    API <-->|Configuration and audit| DB[(PostgreSQL)]
-    API -->|Read state and receipts| Chain[Factoring on Anvil]
-    API -->|Signed attestation if ready| Demo
-    Demo -->|Submit execute| Chain
-    Buyer[Repayment script] -->|Submit repay| Chain
-    Buyer -->|Approve claim amount| Token[MockRuble]
-    Chain -->|Transfer test tokens| Token
-```
+![The gateway verifies external evidence and returns an attestation. Separate scripts submit financing and repayment transactions.](docs/assets/architecture.svg)
 
 The gateway does not send the payment transaction. `READY` means the gateway can return an authorization, not that any money moved. The financing script submits it; the contract checks it against the reserved deal. Repayment requires the buyer, not another oracle decision.
 

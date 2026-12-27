@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="438" viewBox="0 0 900 438" role="img" aria-labelledby="title desc">
+  <title id="title">Oracle of Trust: from evidence to payment</title>
+  <desc id="desc">The gateway reads signed facts and contract state, records decisions in PostgreSQL and returns an attestation to the financing script. The financing and repayment scripts submit transactions on Anvil.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 0 10Z" fill="#475f77"/>
+    </marker>
+  </defs>
+  <rect width="900" height="438" rx="16" fill="#f7f9fc"/>
+  <g stroke="#475f77" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M218 58H350"/>
+    <path d="M616 58H682"/>
+    <path d="M616 58H550"/>
+    <path d="M218 152H350"/>
+    <path d="M350 196H218"/>
+    <path d="M550 174H682"/>
+    <path d="M450 222V306"/>
+    <path d="M192 216V263H374V306"/>
+    <path d="M218 339H350"/>
+    <path d="M550 339H682"/>
+    <path d="M121 372V402H779V372"/>
+  </g>
+  <g stroke-width="1.5" fill="#fff" stroke="#9db1c5">
+    <rect x="24" y="25" width="194" height="66" rx="10"/>
+    <rect x="24" y="132" width="194" height="84" rx="10"/>
+    <rect x="24" y="306" width="194" height="66" rx="10"/>
+    <rect x="350" y="25" width="200" height="197" rx="12" fill="#e2f2ff" stroke="#3875a5"/>
+    <rect x="682" y="25" width="194" height="66" rx="10"/>
+    <rect x="682" y="141" width="194" height="66" rx="10"/>
+    <rect x="350" y="306" width="200" height="66" rx="10" fill="#d9f6ec" stroke="#28806d"/>
+    <rect x="682" y="306" width="194" height="66" rx="10" fill="#d9f6ec" stroke="#28806d"/>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif" text-anchor="middle" fill="#162f47">
+    <g font-size="16" font-weight="bold">
+      <text x="121" y="64">Operator panel</text>
+      <text x="121" y="180">Financing script</text>
+      <text x="121" y="345">Repayment script</text>
+      <text x="450" y="96">FastAPI gateway</text>
+      <text x="779" y="64">PostgreSQL</text>
+      <text x="779" y="180">Mock providers</text>
+      <text x="450" y="335">Factoring</text>
+      <text x="779" y="335">MockRuble</text>
+    </g>
+    <g font-size="14" fill="#314e67">
+      <text x="450" y="125">Validate evidence</text>
+      <text x="450" y="147">Apply rules</text>
+      <text x="450" y="169">Sign if ready</text>
+      <text x="450" y="357">Contract on Anvil</text>
+      <text x="779" y="357">Test token</text>
+      <text x="284" y="48">HTTP</text>
+      <text x="616" y="48">Config &amp; audit</text>
+      <text x="284" y="142">Evaluate</text>
+      <text x="284" y="186">Attestation</text>
+      <text x="616" y="145">Fetch signed</text>
+      <text x="616" y="163">facts</text>
+      <text x="284" y="253">execute</text>
+      <text x="550" y="269">Read state &amp; receipts</text>
+      <text x="284" y="329">repay</text>
+      <text x="616" y="329">Transfers</text>
+      <text x="450" y="424">Approve claim amount</text>
+    </g>
+  </g>
+</svg>
