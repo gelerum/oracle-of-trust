@@ -60,7 +60,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="ВТБ Оракул Доверия", lifespan=lifespan)
+app = FastAPI(title="Oracle of Trust", lifespan=lifespan)
 app.mount("/assets", StaticFiles(directory="frontend"), name="assets")
 
 

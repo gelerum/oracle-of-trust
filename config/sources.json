@@ -18,7 +18,7 @@
   },
   {
     "sourceId": "mock-vtb",
-    "name": "ВТБ Факторинг",
+    "name": "Факторинг",
     "type": "mock",
     "adapter": "vtb",
     "factTypes": [
