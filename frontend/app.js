@@ -17,12 +17,12 @@ function button(text, action, className = "text-button") {
 function badge(text, style = "muted") { return node("span", text, `badge ${style}`); }
 function banner(message, success = false) { $("banner").textContent = message; $("banner").className = success ? "banner success-banner" : "banner"; $("banner").hidden = !message; }
 function sourceStatus(source) {
-  if (!source.enabled) {const label = badge("Не проверен");label.title = "Источник выключен";return label;}
-  if (source.type !== "mock" && source.access?.approved !== true) {const label = badge("Не проверен");label.title = "Нет разрешения на доступ";return label;}
+  if (!source.enabled) {const label = badge("Not checked");label.title = "Source disabled";return label;}
+  if (source.type !== "mock" && source.access?.approved !== true) {const label = badge("Not checked");label.title = "Access not approved";return label;}
   const health = state.statuses.find((item) => item.sourceId === source.sourceId);
-  if (health?.adapterAvailable === false) return badge("Недоступен", "failed");
-  return health?.connected === true ? badge("Доступен", "success")
-    : health?.connected === false ? badge("Недоступен", "failed") : badge("Не проверен");
+  if (health?.adapterAvailable === false) return badge("Unavailable", "failed");
+  return health?.connected === true ? badge("Available", "success")
+    : health?.connected === false ? badge("Unavailable", "failed") : badge("Not checked");
 }
 async function api(path, options = {}) {
   const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}),
@@ -47,11 +47,11 @@ function renderSources() {
     transport.append(node("span", source.type.toUpperCase()), node("span", source.adapter, "sub mono"));
     for (const fact of source.factTypes) facts.append(node("span", factTitle(fact), "fact-tag"));
     const health = node("td"); health.append(sourceStatus(source));
-    const checked = monitor.health.get(source.sourceId); if (checked) health.append(node("small", "В этой вкладке: " + formatTime(checked), "health-time"));
+    const checked = monitor.health.get(source.sourceId); if (checked) health.append(node("small", "Checked in this tab: " + formatTime(checked), "health-time"));
     const action = node("td");
     const actions = node("div", undefined, "source-actions");
-    actions.append(button("Ответы →", () => openResponses({sourceId: source.sourceId})));
-    actions.append(button("Настройки", () => editSource(source)));
+    actions.append(button("Responses →", () => openResponses({sourceId: source.sourceId})));
+    actions.append(button("Settings", () => editSource(source)));
     action.append(actions);
     row.append(name, facts, health, action); body.append(row);
   }
@@ -68,45 +68,45 @@ function renderWorkflows() {
     const card = node("article", undefined, "profile-card");
     card.append(node("h2", workflow.name));
     const connection = node("dl", undefined, "integration-summary");
-    detailEntry(connection, "Сеть", networkName(workflow));
-    detailEntry(connection, "Контракт", workflow.verifyingContract.slice(0, 10) + "…" + workflow.verifyingContract.slice(-6));
-    detailEntry(connection, "Подпись", "EIP-712");
+    detailEntry(connection, "Network", networkName(workflow));
+    detailEntry(connection, "Contract", workflow.verifyingContract.slice(0, 10) + "…" + workflow.verifyingContract.slice(-6));
+    detailEntry(connection, "Signature", "EIP-712");
     card.append(connection);
     const process = state.processes.find((item) => item.processId === workflow.processId);
-    card.append(node("p", `Бизнес-процесс: ${process?.name || workflow.processId}`, "description"));
-    if (process) card.append(button("Открыть бизнес-условия →", () => showPage("processes")));
-    if (process && !process.enabled) card.append(badge("Процесс выключен"));
+    card.append(node("p", `Business process: ${process?.name || workflow.processId}`, "description"));
+    if (process) card.append(button("View business rules →", () => showPage("processes")));
+    if (process && !process.enabled) card.append(badge("Process disabled"));
     const row = node("div", undefined, "row");
-    row.append(badge(workflow.enabled ? "Включён" : "Выключен", workflow.enabled ? "success" : "muted"),
-      button("Редактировать интеграцию →", () => editJson("workflow", workflow)));
+    row.append(badge(workflow.enabled ? "Enabled" : "Disabled", workflow.enabled ? "success" : "muted"),
+      button("Edit integration →", () => editJson("workflow", workflow)));
     card.append(row);
-    const technical = node("details", undefined, "control-technical"); technical.append(node("summary", "Технические детали"));
+    const technical = node("details", undefined, "control-technical"); technical.append(node("summary", "Technical details"));
     const fields = node("dl", undefined, "detail-grid");
-    detailEntry(fields, "Контракт", workflow.verifyingContract);
-    detailEntry(fields, "Функции чтения", (workflow.checks || []).map((check) => check.function).join(", ") || "Не заданы");
-    detailEntry(fields, "Функция подписанта", workflow.signerFunction || "Не задана");
-    detailEntry(fields, "Домен EIP-712", workflow.attestation?.name || "Не задан");
-    detailEntry(fields, "Версия домена", workflow.attestation?.version || "Не задана");
-    detailEntry(fields, "Адрес оракула", state.caps?.oracleSigner || "Нет данных");
+    detailEntry(fields, "Contract", workflow.verifyingContract);
+    detailEntry(fields, "Read functions", (workflow.checks || []).map((check) => check.function).join(", ") || "None configured");
+    detailEntry(fields, "Signer function", workflow.signerFunction || "Not set");
+    detailEntry(fields, "EIP-712 domain", workflow.attestation?.name || "Not set");
+    detailEntry(fields, "Domain version", workflow.attestation?.version || "Not set");
+    detailEntry(fields, "Oracle address", state.caps?.oracleSigner || "No data");
     technical.append(fields); const abi = node("details"); abi.append(node("summary", "ABI"), node("pre", pretty(workflow.abi))); technical.append(abi);
     card.append(technical); container.append(card);
   }
-  if (!state.workflows.length) container.append(node("p", "Технические интеграции пока не зарегистрированы.", "empty"));
+  if (!state.workflows.length) container.append(node("p", "No contract integrations registered yet.", "empty"));
 }
 function renderRequests() {
   const body = $("request-rows"), selected = $("history-process").value; body.replaceChildren();
-  $("history-process").replaceChildren(node("option", "Все процессы")); $("history-process").firstChild.value = "";
+  $("history-process").replaceChildren(node("option", "All processes")); $("history-process").firstChild.value = "";
   for (const process of state.processes) {const option = node("option", process.name);option.value = process.processId;$("history-process").append(option);} $("history-process").value = selected;
   for (const request of state.requests) {
     const model = summarize(request), process = requestProcess(request), filter = $("history-status").value;
     if (selected && process?.processId !== selected) continue;
     if (filter && !(filter === "paid" ? model.paid : filter === "signed" ? model.signature === "SIGNED" && !model.paid : filter === "rejected" ? model.evaluation === "REJECTED" && !model.paid : !model.paid && model.signature !== "SIGNED" && model.evaluation !== "REJECTED")) continue;
     const row = node("tr"), check = node("td"), oracle = node("td"), contract = node("td"), action = node("td");
-    check.append(badge(model.loading ? "Загрузка…" : model.error ? "Недоступны" : model.total ? `${model.count}/${model.total}` : "Нет данных", statusStyle(model.items.length ? model.evaluation : "NOT_CHECKED")));
-    oracle.append(badge(model.signature === "SIGNED" ? "Подписано" : model.signature === "EXPIRED" ? "Подпись истекла" : "Не выдано", statusStyle(model.signature)));
-    contract.append(badge(model.paid ? "Выполнено" : model.snapshot?.execution?.status === "NOT_EXECUTED" ? "Не исполнено" : "Не проверен", model.paid ? "success" : "muted"));
-    action.append(button("Аудит", () => requestDetail(request)));
-    row.append(node("td", requestName(request)), node("td", process?.name || "Нет процесса"), check, oracle, contract, node("td", model.date ? formatTime(model.date) : "Не предоставлена"), action);body.append(row);
+    check.append(badge(model.loading ? "Loading…" : model.error ? "Unavailable" : model.total ? `${model.count}/${model.total}` : "No data", statusStyle(model.items.length ? model.evaluation : "NOT_CHECKED")));
+    oracle.append(badge(model.signature === "SIGNED" ? "Signed" : model.signature === "EXPIRED" ? "Signature expired" : "Not issued", statusStyle(model.signature)));
+    contract.append(badge(model.paid ? "Completed" : model.snapshot?.execution?.status === "NOT_EXECUTED" ? "Not executed" : "Not checked", model.paid ? "success" : "muted"));
+    action.append(button("Audit", () => requestDetail(request)));
+    row.append(node("td", requestName(request)), node("td", process?.name || "No process"), check, oracle, contract, node("td", model.date ? formatTime(model.date) : "Not provided"), action);body.append(row);
   }
   $("request-empty").hidden = body.children.length !== 0;
 }
@@ -116,7 +116,7 @@ function detailEntry(container, title, value) {
 async function toggleSource(source) {
   try {
     await api(`/sources/${source.sourceId}`, { method: "PUT", body: pretty({ ...source, enabled: !source.enabled }) });
-    banner(source.enabled ? "Источник выключен." : "Источник включён.", true);
+    banner(source.enabled ? "Source disabled." : "Enable source.", true);
     await refresh();
     return true;
   } catch (error) {
@@ -128,55 +128,55 @@ async function sourceDetail(source) {
   $("detail-title").textContent = sourceTitle(source);
   const container = $("detail-content"); container.replaceChildren();
   const actions = node("div", undefined, "action-group");
-  actions.append(button("Все ответы источника →", () => openResponses({sourceId: source.sourceId})));
-  actions.append(button("Редактировать", () => { $("detail-dialog").close(); editSource(source); }, "secondary"),
-    button(source.enabled ? "Выключить" : "Включить", async () => {
+  actions.append(button("All source responses →", () => openResponses({sourceId: source.sourceId})));
+  actions.append(button("Edit", () => { $("detail-dialog").close(); editSource(source); }, "secondary"),
+    button(source.enabled ? "Disable" : "Enable", async () => {
       if (await toggleSource(source)) $("detail-dialog").close();
     }, "secondary"),
-    button("Проверить связь", async () => {
+    button("Check connection", async () => {
       try { const result = await api(`/sources/${source.sourceId}/probe`, { method: "POST" });
         state.statuses = state.statuses.filter((item) => item.sourceId !== source.sourceId).concat(result);
         if (result.connected === true) monitor.health.set(source.sourceId, new Date().toISOString());
-        banner(result.connected === true ? "Связь с источником установлена." : result.connected === null ? "Для источника не задан URL проверки связи." : "Проверка связи не подтвердила доступность источника.", result.connected === true); renderSources();
+        banner(result.connected === true ? "Source connected." : result.connected === null ? "This source has no health check URL." : "The health check could not confirm source availability.", result.connected === true); renderSources();
       } catch (error) { banner(error.message); }
     }, "secondary"));
   container.append(actions);
   const grid = node("dl", undefined, "detail-grid");
-  detailEntry(grid, "Идентификатор", source.sourceId); detailEntry(grid, "Тип / адаптер", `${source.type} / ${source.adapter}`);
-  detailEntry(grid, "Адрес", source.baseUrl || source.filePath); detailEntry(grid, "Подписант", source.signer);
-  detailEntry(grid, "Проверка подписи", source.verification);
-  detailEntry(grid, "Версия адаптера", source.adapterVersion);
-  detailEntry(grid, "Доступ к данным", source.type === "mock" ? "Демонстрационные данные" : source.access?.approved === true ? "Разрешён оператором" : "Не разрешён");
-  if (source.access?.reference) detailEntry(grid, "Основание доступа", source.access.reference);
-  if (source.access?.purpose) detailEntry(grid, "Цель доступа", source.access.purpose);
+  detailEntry(grid, "ID", source.sourceId); detailEntry(grid, "Type / adapter", `${source.type} / ${source.adapter}`);
+  detailEntry(grid, "Address", source.baseUrl || source.filePath); detailEntry(grid, "Signer", source.signer);
+  detailEntry(grid, "Signature verification", source.verification);
+  detailEntry(grid, "Adapter version", source.adapterVersion);
+  detailEntry(grid, "Data access", source.type === "mock" ? "Demo data" : source.access?.approved === true ? "Approved by operator" : "Not approved");
+  if (source.access?.reference) detailEntry(grid, "Access authorization", source.access.reference);
+  if (source.access?.purpose) detailEntry(grid, "Purpose of access", source.access.purpose);
   container.append(grid);
-  container.append(node("h3", "Что подтверждает источник"));
+  container.append(node("h3", "Facts from this source"));
   for (const fact of source.factTypes) container.append(node("p", factTitle(fact), "source-fact-label"));
-  const schemas = node("details"); schemas.append(node("summary", "Технические схемы ответов"), node("pre", pretty(source.factSchemas))); container.append(schemas);
+  const schemas = node("details"); schemas.append(node("summary", "Response schemas"), node("pre", pretty(source.factSchemas))); container.append(schemas);
   const processes = state.processes.filter((process) => Object.values(process.requirements).some((rule) => rule.sources.includes(source.sourceId)));
   const consumers = state.workflows.filter((workflow) => processes.some((process) => process.processId === workflow.processId));
-  container.append(node("h3", "Бизнес-процессы"));
+  container.append(node("h3", "Business processes"));
   for (const process of processes) container.append(button(process.name, () => editProcess(process)));
-  container.append(node("h3", "Контракты-потребители"));
-  container.append(node("p", consumers.length ? consumers.map((workflow) => workflow.name).join(", ") : "Источник пока не привязан к контрактам.", "description"));
-  const audit = node("div"); container.append(node("h3", "Последние проверки"), audit);
+  container.append(node("h3", "Consumer contracts"));
+  container.append(node("p", consumers.length ? consumers.map((workflow) => workflow.name).join(", ") : "No contracts use this source yet.", "description"));
+  const audit = node("div"); container.append(node("h3", "Recent checks"), audit);
   $("detail-dialog").showModal();
   try {
     const data = await api(`/sources/${source.sourceId}/audit`);
     for (const item of data.evidence) {
       const entry = node("div", undefined, "audit-entry");
-      entry.append(badge(item.accepted ? "Проверено" : "Отклонено", item.accepted ? "success" : "failed"),
-        node("p", `${factTitle(item.fact_type)} · ${item.accepted ? "Проверено" : "Отклонено"}`, "mono"), button("Ответ и проверки →", () => inspectResponse(item)), node("span", `${new Date(item.created_at).toLocaleString()} · ${item.deal_id}`, "muted-text mono")); audit.append(entry);
+      entry.append(badge(item.accepted ? "Verified" : "Rejected", item.accepted ? "success" : "failed"),
+        node("p", `${factTitle(item.fact_type)} · ${item.accepted ? "Verified" : "Rejected"}`, "mono"), button("Response and checks →", () => inspectResponse(item)), node("span", `${new Date(item.created_at).toLocaleString()} · ${item.deal_id}`, "muted-text mono")); audit.append(entry);
     }
-    if (!data.evidence.length) audit.append(node("p", "Источник ещё не участвовал в проверках.", "description"));
-    container.append(node("h3", "История настроек"));
+    if (!data.evidence.length) audit.append(node("p", "No checks have used this source yet.", "description"));
+    container.append(node("h3", "Configuration history"));
     for (const change of data.changes) {
-      const entry = node("details"); entry.append(node("summary", `${change.previous ? "Изменение" : "Регистрация"} · ${new Date(change.created_at).toLocaleString()}`), node("pre", pretty({ before: change.previous, after: change.current }))); container.append(entry);
+      const entry = node("details"); entry.append(node("summary", `${change.previous ? "Updated" : "Registered"} · ${new Date(change.created_at).toLocaleString()}`), node("pre", pretty({ before: change.previous, after: change.current }))); container.append(entry);
     }
   } catch (error) { audit.append(node("p", error.message, "error")); }
 }
 async function requestDetail(request) {
-  $("detail-title").textContent = requestName(request); const container = $("detail-content");container.replaceChildren(node("p", "Загрузка аудита…", "description"));$("detail-dialog").showModal();
+  $("detail-title").textContent = requestName(request); const container = $("detail-content");container.replaceChildren(node("p", "Loading audit history…", "description"));$("detail-dialog").showModal();
   try {await loadAudit(request.id, true);container.replaceChildren(renderTimeline(summarize(request)));}
   catch (error) {container.replaceChildren(node("p", error.message, "error"));}
 }
@@ -185,7 +185,7 @@ function editSource(source = null) {
   const form = $("source-form"); form.reset();
   const initial = source || { type: "http", adapter: "signed-http", timeout: 3, enabled: false,
     factSchemas: { TEMPERATURE: { type: "number" } }, factTypes: ["TEMPERATURE"] };
-  $("source-form-title").textContent = source ? "Настройки источника" : "Добавить источник";
+  $("source-form-title").textContent = source ? "Source settings" : "Add source";
   $("adapter-options").replaceChildren(...state.caps.adapters.map((name) => { const option = node("option", name); option.value = name; return option; }));
   $("verification-options").replaceChildren(...state.caps.verificationMethods.map((name) => { const option = node("option", name); option.value = name; return option; }));
   form.elements.verification.value = initial.verification === "EIP-191 test signature" ? "eip191" : (initial.verification || "eip191");
@@ -205,7 +205,7 @@ function editSource(source = null) {
 }
 function workflowTemplate() {
   const process = state.processes[0], fact = Object.keys(process?.requirements || {})[0] || "OBSERVATION";
-  return { workflowId: "CUSTOM_CONSUMER", processId: process?.processId || "", name: "Новый контракт", network: Object.keys(state.caps.networks)[0],
+  return { workflowId: "CUSTOM_CONSUMER", processId: process?.processId || "", name: "New contract", network: Object.keys(state.caps.networks)[0],
     verifyingContract: "0x0000000000000000000000000000000000000000", abi: [], enabled: false,
     signerFunction: null, checks: [],
     attestation: { name: "Oracle Consumer", version: "1", typeName: "Observation", ttl: 120,
@@ -216,10 +216,10 @@ function workflowTemplate() {
 }
 function editJson(kind, value = null) {
   state.jsonKind = kind; state.jsonId = value?.workflowId || null;
-  $("json-title").textContent = kind === "workflow" ? (value ? value.name : "Подключить контракт") : "Добавить сделку";
+  $("json-title").textContent = kind === "workflow" ? (value ? value.name : "Connect contract") : "Add deal";
   $("json-description").textContent = kind === "workflow"
-    ? "Выберите бизнес-процесс. Здесь настраиваются только сеть, ABI, состояние контракта и EIP-712 bindings."
-    : "Укажите реквизиты сделки и связанный контракт. Реквизиты сохраняются один раз.";
+    ? "Choose a business process. Configure only the network, ABI, contract state and EIP-712 bindings."
+    : "Enter the deal details and linked contract. Deal details cannot be changed after registration.";
   const template = kind === "workflow" ? workflowTemplate() : { requestId: "0x" + "00".repeat(32), workflowId: state.workflows[0]?.workflowId || "", subjectRef: "request-001", parameters: {} };
   const initial = { ...(value || template) };
   $("integration-process-label").hidden = kind !== "workflow";
@@ -237,7 +237,7 @@ async function refresh() {
   try {
     const [sources, processes, workflows, requests, statuses, caps] = await Promise.all([
       api("/sources"), api("/processes"), api("/workflows"), api("/requests"), api("/sources/status"), state.caps || api("/capabilities")]);
-    if ($("banner").textContent.startsWith("Нет связи с сервером.")) banner("");
+    if ($("banner").textContent.startsWith("Cannot reach the server.")) banner("");
     for (const health of statuses) if (health.connected === true) monitor.health.set(health.sourceId, new Date().toISOString());
     for (const request of requests) if (pretty(state.requests.find((r) => r.id === request.id)?.result) !== pretty(request.result)) monitor.audit.delete(request.id);
     state.loadingCatalog = false;
@@ -249,8 +249,8 @@ async function refresh() {
   } catch {
     state.loadingCatalog = false;
     state.statuses = []; renderSources();
-    banner("Нет связи с сервером. Показанные настройки могут быть устаревшими.");
-    state.demoResultError = "Нет связи с сервером. Результат сделки не обновлён.";
+    banner("Cannot reach the server. These settings may be out of date.");
+    state.demoResultError = "Cannot reach the server. The deal result was not updated.";
     // Keep the last rendered deal and its expanded sections during transient failures.
     if (typeof renderProcessResults === "function") renderProcessResults();
   } finally { state.busy = false; }

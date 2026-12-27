@@ -28,7 +28,7 @@ def settle():
     request_id = bytes.fromhex(deployment["dealId"][2:])
     deal = contract.functions.deals(request_id).call()
     if deal[8] == FactoringStatus.SETTLED:
-        print("Расчёты уже завершены. Повторного платежа нет.")
+        print("Settlement already complete. No duplicate payment.")
         return
     if deal[8] != FactoringStatus.FINANCED:
         raise RuntimeError("run the financing demo before settlement")
@@ -54,7 +54,7 @@ def settle():
         pass
     else:
         raise AssertionError("repeated settlement accepted")
-    print("Расчёты завершены: покупатель оплатил 10 000 000 ₽; фактор получил 9 200 000 ₽, включая комиссию 200 000 ₽; остаток поставщику — 800 000 ₽. Повторный платёж отклонён.")
+    print("Settlement complete: the buyer paid 10,000,000 test rubles. The factor received 9,200,000 including a 200,000 commission. The supplier received the remaining 800,000. Duplicate payment rejected.")
 
 
 if __name__ == "__main__":

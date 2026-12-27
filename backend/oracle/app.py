@@ -371,7 +371,7 @@ async def dashboard():
             gateway = await asyncio.to_thread(app.state.router.gateway, app.state.deployment.get("workflowId", "FACTORING"))
             snapshot = await asyncio.to_thread(deal_snapshot, gateway, app.state.deployment)
         except (ValueError, RequestException, Web3Exception):
-            snapshot = {"status": "UNAVAILABLE", "evaluationStatus": "WAITING", "checks": {}, "local": False, "dealId": app.state.deployment["dealId"], "error": "Демо-контракт недоступен"}
+            snapshot = {"status": "UNAVAILABLE", "evaluationStatus": "WAITING", "checks": {}, "local": False, "dealId": app.state.deployment["dealId"], "error": "Demo contract unavailable"}
         return dict(snapshot, sources=statuses)
     # Direct service injection is retained for isolated read-only panel tests.
     gateway = app.state.gateway

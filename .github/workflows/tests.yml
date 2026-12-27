@@ -1,0 +1,58 @@
+name: Tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test frontend/tests/*.test.cjs
+
+  contracts-and-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16.9-alpine
+        env:
+          POSTGRES_DB: oracle_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd 'pg_isready -U postgres -d oracle_test'
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/oracle_test
+      INTEGRATION_RPC_URL: http://127.0.0.1:8545
+      INTEGRATION_ARTIFACTS_DIR: ${{ github.workspace }}/contracts/out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.4.4
+      - run: python -m pip install --require-hashes -r requirements.lock
+      - name: Run Solidity tests and build integration artifacts
+        run: forge test --root contracts -vv
+      - name: Run backend and live contract tests
+        run: |
+          anvil --host 127.0.0.1 --chain-id 31337 --silent &
+          node_pid=$!
+          trap 'kill "$node_pid"' EXIT
+          for _ in {1..30}; do
+            if cast block-number --rpc-url "$INTEGRATION_RPC_URL" >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          cast block-number --rpc-url "$INTEGRATION_RPC_URL"
+          python -m pytest -q

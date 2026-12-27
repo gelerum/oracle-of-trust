@@ -37,11 +37,11 @@ def demo():
     chain_deal = contract.functions.deals(bytes.fromhex(deal_id[2:])).call()
     if chain_deal[8] == FactoringStatus.SETTLED:
         assert token.functions.balanceOf(document["deal"]["supplier"]).call() == chain_deal[5] - chain_deal[9]
-        print("Расчёты завершены. Повторных платежей нет.")
+        print("Settlement complete. No duplicate payments.")
         return
     if chain_deal[8] == FactoringStatus.FINANCED:
         assert token.functions.balanceOf(document["deal"]["supplier"]).call() == 9_000_000 * 10**6
-        print("Аванс 9 000 000 ₽ уже выплачен. Повторного перевода нет.")
+        print("Advance of 9,000,000 test rubles already paid. No additional transfer.")
         return
     base = os.getenv("GATEWAY_URL", "http://gateway:8000")
     response = httpx.post(f"{base}/deals/{deal_id}/evaluate", timeout=30)
@@ -66,7 +66,7 @@ def demo():
         raise AssertionError("replay accepted")
     audit = httpx.get(f"{base}/deals/{deal_id}/evidence", timeout=5).json()
     assert len([entry for entry in audit if entry["accepted"]]) >= 4
-    print("Аванс выплачен: 9 000 000 ₽. Повторное исполнение отклонено. В аудите — четыре проверенных подтверждения.")
+    print("Advance paid: 9,000,000 test rubles. Replay rejected. The audit contains four verified facts.")
 
 
 if __name__ == "__main__":

@@ -38,6 +38,7 @@ contracts/broadcast/
 # Local tools, editors and temporary files
 .agents/
 .codex/
+.serena/
 .idea/
 .vscode/
 .DS_Store

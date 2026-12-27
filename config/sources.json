@@ -1,7 +1,7 @@
 [
   {
     "sourceId": "mock-edo",
-    "name": "ЭДО",
+    "name": "Document exchange",
     "type": "mock",
     "adapter": "edo",
     "factTypes": [
@@ -18,7 +18,7 @@
   },
   {
     "sourceId": "mock-vtb",
-    "name": "Факторинг",
+    "name": "Factoring",
     "type": "mock",
     "adapter": "vtb",
     "factTypes": [

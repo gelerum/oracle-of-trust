@@ -2,7 +2,11 @@
 
 A configurable gateway that checks signed evidence from external data providers and issues short-lived attestations for EVM smart contracts. The included factoring demo shows how a supplier can receive an advance once four business conditions are met, and how the buyer's repayment is split later.
 
-**Local prototype.** The providers are simulated, the token is a test asset, and the blockchain is Anvil. The project does not connect to any bank or the digital ruble platform. The operator interface and demo console messages are in Russian.
+**Local prototype.** The providers are simulated, the token is a test asset, and the blockchain is Anvil. The project does not connect to any bank or the digital ruble platform. The operator panel and demo messages are in English. Existing installations retain previously saved display names.
+
+![Operator panel showing two providers, four verified facts and the financed deal](docs/assets/operator-panel.png)
+
+*Deal #742 after `demo`, before repayment. The supplier has received the advance; the buyer still owes the claim amount.*
 
 ## Why an oracle?
 
@@ -45,6 +49,18 @@ Repeat either completed step to check that the scripts do not pay twice. Run `do
 
 Keep the database, chain, runtime files and keys together. Replacing only the provider keys while keeping the old catalog can cause all four signatures to be rejected. Check the registered signer addresses before retrying.
 
+## Deal lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE: Factor creates deal
+    ACTIVE --> RESERVED: Factor deposits advance
+    RESERVED --> FINANCED: Valid authorization releases advance
+    FINANCED --> SETTLED: Buyer pays full claim
+```
+
+The setup script performs the first two transitions. The operator panel shows the deal state separately from the evidence checks.
+
 ## From evidence to payment
 
 ![The gateway verifies external evidence and returns an attestation. Separate scripts submit financing and repayment transactions.](docs/assets/architecture.svg)
@@ -74,6 +90,8 @@ curl -fsS "$base/requests/$id/evidence" | python3 -c 'import json,sys; print([(x
 With the default providers, expect `READY` and four accepted evidence records on the first evaluation. After financing, the contract no longer satisfies the `RESERVED` precondition. Use `GET /dashboard` to inspect `execution.status` instead of requesting a new signature.
 
 ## Run the tests
+
+[GitHub Actions](.github/workflows/tests.yml) runs the JavaScript, Solidity and Python suites on pushes and pull requests, including the live contract test against local Anvil and PostgreSQL services.
 
 With the stack built, run the following from the same shell. The last command requires Node.js on the host (tested with Node.js 24).
 

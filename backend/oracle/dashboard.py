@@ -55,7 +55,7 @@ def deal_snapshot(gateway, deployment: dict) -> dict:
         chain_deal = gateway.chain.contract.functions.deals(bytes.fromhex(deal_id[2:])).call()
         result["status"] = FactoringStatus(chain_deal[8]).name
     except Exception:
-        result["error"] = "Нет связи с локальной сетью Anvil."
+        result["error"] = "Cannot reach the local Anvil network."
         return result
     result["execution"] = financing_execution(gateway.chain, deal_id, chain_deal)
     history = gateway.store.history(deal_id)
@@ -68,7 +68,7 @@ def deal_snapshot(gateway, deployment: dict) -> dict:
         evaluation = db.execute("SELECT result FROM evaluations WHERE deal_id=%s ORDER BY id DESC LIMIT 1", (deal_id,)).fetchone()
         issued = db.execute("SELECT payload,evidence_ids FROM attestations WHERE deal_id=%s AND signature IS NOT NULL ORDER BY nonce DESC LIMIT 1", (deal_id,)).fetchone()
     if row is None:
-        result["error"] = "Сделка не зарегистрирована в backend."
+        result["error"] = "Deal not registered in the backend."
         return result
     deal = Deal.model_validate(row["data"])
     result["claimId"] = getattr(deal, "claimId", None)

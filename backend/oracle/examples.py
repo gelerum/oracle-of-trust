@@ -43,7 +43,7 @@ def factoring_workflow(deployment: dict, artifact: dict, requirements: dict, pro
     assertions += [{"path": "9", "context": "commissionAmount"},
                    {"path": "7", "context": "documentHash", "encoding": "bytes32"},
                    {"path": "8", "equals": int(FactoringStatus.RESERVED)}]
-    return {"workflowId": deployment.get("workflowId", "FACTORING"), "name": "Факторинг · расчёты и комиссия" if deployment.get("contractVersion", 0) >= 3 else "Факторинг · демонстрация", "network": "local",
+    return {"workflowId": deployment.get("workflowId", "FACTORING"), "name": "Factoring · settlement and commission" if deployment.get("contractVersion", 0) >= 3 else "Factoring · demo", "network": "local",
             "verifyingContract": deployment["contract"], "abi": artifact["abi"],
             "signerFunction": "oracle", "requirements": requirements, "attestation": profile,
             "contextSchema": FactoringDeal.model_json_schema(),

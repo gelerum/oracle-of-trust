@@ -103,13 +103,7 @@ For the seeded profile, expiry is the earlier of issuance plus 120 seconds and t
 
 ## Settlement and reconciliation
 
-```mermaid
-stateDiagram-v2
-    [*] --> ACTIVE: Factor creates deal
-    ACTIVE --> RESERVED: Factor deposits advance
-    RESERVED --> FINANCED: Valid authorization releases advance
-    FINANCED --> SETTLED: Buyer pays full claim
-```
+See the [deal lifecycle diagram](../README.md#deal-lifecycle) for the contract states and transitions.
 
 In [Factoring.sol](../contracts/src/Factoring.sol), the factor creates and reserves the deal. Any submitter can relay a valid authorization; the amount and recipient come from contract storage, not the caller. The contract tracks total reserves per token and checks the balance before release. A failed transfer reverts the transaction, including state and nonce changes.
 

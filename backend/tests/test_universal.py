@@ -129,7 +129,7 @@ async def test_open_api_and_persistence(universal):
         page = await client.get("/")
         assert 'id="page-sources"' in page.text
         assert 'id="page-processes"' in page.text
-        assert "Технические интеграции" in page.text
+        assert "Contract integrations" in page.text
         assert "Content-Security-Policy" in page.headers
 
 
